@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Важный опрос ❤️</title>
+    <style>
+        @import url('https://googleapis.com');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 35px 25px;
+            border-radius: 25px;
+            box-shadow: 0 20px 45px rgba(214, 51, 108, 0.25);
+            max-width: 440px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            z-index: 5;
+        }
+
+        .progress {
+            font-size: 13px;
+            color: #ff758c;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .emoji {
+            font-size: 55px;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        h2 {
+            color: #333;
+            font-size: 22px;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+
+        .subtext {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 25px;
+            min-height: 20px;
+        }
+
+        .buttons-area {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            min-height: 55px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .btn-yes {
+            background: linear-gradient(45deg, #ff4b6e, #ff758c);
+            color: white;
+            box-shadow: 0 8px 20px rgba(255, 75, 110, 0.35);
+            z-index: 10;
+        }
+
+        .btn-yes:active {
+            transform: scale(0.95);
+        }
+
+        .btn-no {
+            background: #e9ecef;
+            color: #495057;
+            z-index: 20;
+        }
+
+        /* Финальный экран */
+        .final-screen {
+            display: none;
+        }
+
+        .final-title {
+            font-family: 'Pacifico', cursive;
+            color: #e63946;
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .heart {
+            position: fixed;
+            bottom: -20px;
+            font-size: 24px;
+            animation: floatUp 4s linear forwards;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card" id="quiz-card">
+        <div class="progress" id="progress">Вопрос 1 из 4</div>
+        <span class="emoji" id="emoji">🥺</span>
+        <h2 id="question">Ты меня любишь?</h2>
+        <p class="subtext" id="hint">Выбирай честно!</p>
+
+        <div class="buttons-area" id="btn-container">
+            <button class="btn btn-yes" id="yes-btn" onclick="nextQuestion()">Да ❤️</button>
+            <button class="btn btn-no" id="no-btn">Нет</button>
+        </div>
+    </div>
+
+    <div class="card final-screen" id="final-card">
+        <span class="emoji">🥰🎉</span>
+        <div class="final-title">Я так и знал!</div>
+        <p class="subtext" id="status-text" style="font-size: 16px; color: #333; line-height: 1.6;">
+            Спасибо за честные ответы! Я тебя очень сильно люблю ❤️
+        </p>
+    </div>
+
+    <script>
+        // ==========================================
+        // ВПИШИ СВОЮ ПОЧТУ В КАВЫЧКИ НИЖЕ:
+        const YOUR_EMAIL = "arteomdemid@yandex.ru";
+        // ==========================================
+
+        const questions = [
+            {
+                emoji: "🥺",
+                text: "Ты меня любишь?",
+                hint: "Отвечай честно, я всё узнаю!",
+                yesText: "Да ❤️",
+                noText: "Нет"
+            },
+            {
+                emoji: "✨",
+                text: "Я самый лучший парень на свете?",
+                hint: "Подумай хорошенько...",
+                yesText: "Конечно да! 😎",
+                noText: "Сомневаюсь"
+            },
+            {
+                emoji: "🍫",
+                text: "Пойдём сегодня гулять или смотреть фильм с вкусняшками?",
+                hint: "Отказы не принимаются!",
+                yesText: "С радостью! 🥰",
+                noText: "Не хочу"
+            },
+            {
+                emoji: "💋",
+                text: "Обещаешь крепко обнять меня при встрече?",
+                hint: "Последний вопрос!",
+                yesText: "Обещаю! 🤗",
+                noText: "Нет"
+            }
+        ];
+
+        const funnyHints = [
+            "Ой, промахнулась! 😜",
+            "Кнопка «Нет» сегодня не работает!",
+            "Попробуй ещё раз... если догонишь 🏃‍♂️",
+            "Кажется, палец соскользнул в сторону «Да»!",
+            "Неа, не нажмёшь! ❤️"
+        ];
+
+        let currentStep = 0;
+        let escapeAttempts = 0;
+        let lastNoRect = null; // Запоминаем прошлую позицию кнопки "Нет"
+        let answersLog = [];
+
+        const yesBtn = document.getElementById('yes-btn');
+        const noBtn = document.getElementById('no-btn');
+        const hintText = document.getElementById('hint');
+
+        // Проверка пересечения двух прямоугольников с учетом отступа (padding)
+        function isOverlapping(rect1, rect2, padding = 15) {
+            if (!rect1 || !rect2) return false;
+            return !(
+                rect1.right + padding < rect2.left ||
+                rect1.left - padding > rect2.right ||
+                rect1.bottom + padding < rect2.top ||
+                rect1.top - padding > rect2.bottom
+            );
+        }
+
+        function teleportNoButton() {
+            escapeAttempts++;
+            
+            // Меняем подсказку на шуточную
+            hintText.textContent = funnyHints[Math.floor(Math.random() * funnyHints.length)];
+
+            // Фиксируем текущие координаты до перемещения, чтобы не вернуться сюда же
+            const currentRect = noBtn.getBoundingClientRect();
+            if (!lastNoRect) {
+                lastNoRect = currentRect;
+            }
+
+            // Переводим кнопку в свободный полёт по экрану
+            noBtn.style.position = 'fixed';
+
+            const yesRect = yesBtn.getBoundingClientRect();
+            const btnWidth = noBtn.offsetWidth;
+            const btnHeight = noBtn.offsetHeight;
+
+            const margin = 20; // Отступ от краев экрана
+            const maxX = window.innerWidth - btnWidth - margin;
+            const maxY = window.innerHeight - btnHeight - margin;
+
+            let newX, newY, newRect;
+            let tries = 0;
+
+            // Ищем координаты, которые не пересекаются ни с "Да", ни с прошлым местом "Нет"
+            do {
+                newX = Math.max(margin, Math.floor(Math.random() * maxX));
+                newY = Math.max(margin, Math.floor(Math.random() * maxY));
+
+                newRect = {
+                    left: newX,
+                    top: newY,
+                    right: newX + btnWidth,
+                    bottom: newY + btnHeight
+                };
+
+                tries++;
+            } while (
+                (isOverlapping(newRect, yesRect, 25) || isOverlapping(newRect, currentRect, 10)) &&
+                tries < 100
+            );
+
+            noBtn.style.left = newX + 'px';
+            noBtn.style.top = newY + 'px';
+            lastNoRect = newRect;
+        }
+
+        // Реакция на наведение мышкой (ПК) и касание (телефон)
+        noBtn.addEventListener('mouseover', teleportNoButton);
+        noBtn.addEventListener('touchstart', function(e) {
+            e.preventDefault(); // Блокируем клик на телефоне
+            teleportNoButton();
+        }, { passive: false });
+        noBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            teleportNoButton();
+        });
+
+        function resetNoButton() {
+            noBtn.style.position = 'static';
+            noBtn.style.left = 'auto';
+            noBtn.style.top = 'auto';
+            lastNoRect = null;
+        }
+
+        function nextQuestion() {
+            // Записываем ответ и сколько раз она пыталась нажать "Нет"
+            answersLog.push(
+                `Вопрос ${currentStep + 1}: "${questions[currentStep].text}" -> Ответ: "${questions[currentStep].yesText}" (попыток нажать Нет: ${escapeAttempts})`
+            );
+            escapeAttempts = 0;
+            currentStep++;
+
+            if (currentStep < questions.length) {
+                resetNoButton();
+                const q = questions[currentStep];
+                document.getElementById('progress').textContent = `Вопрос ${currentStep + 1} из ${questions.length}`;
+                document.getElementById('emoji').textContent = q.emoji;
+                document.getElementById('question').textContent = q.text;
+                hintText.textContent = q.hint;
+                yesBtn.textContent = q.yesText;
+                noBtn.textContent = q.noText;
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
